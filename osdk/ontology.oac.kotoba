@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-air-yield
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.airyieldrevenuemanagement.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-air-yield")
+  (:iri-base "https://itonami.cloud/ns/air-yield-revenue-management#")
+
+  (class :air-yield-revenue-management/FareClass
+    (:extends [:kotoba/Resource])
+    (:implements [:air-yield-revenue-management/DomainGovernedArtifact])
+    (:primary-key :air-yield-revenue-management/entityId)
+    (:required [:air-yield-revenue-management/entityId :air-yield-revenue-management/bookingCode :air-yield-revenue-management/cabin :air-yield-revenue-management/fareAmount :air-yield-revenue-management/isPublished :air-yield-revenue-management/publishedAt])
+    (:invariant "A FareClass may only be published when its bookingCode and cabin are both non-empty and its fareAmount is positive.")
+    (:meaning "governs the lifecycle of fare class publication"))
+
+  (class :air-yield-revenue-management/InventoryRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:air-yield-revenue-management/DomainGovernedArtifact])
+    (:primary-key :air-yield-revenue-management/entityId)
+    (:required [:air-yield-revenue-management/entityId :air-yield-revenue-management/flightNumber :air-yield-revenue-management/departureDate :air-yield-revenue-management/seatsAvailable :air-yield-revenue-management/seatsSold :air-yield-revenue-management/overbookingLimit])
+    (:invariant "seatsAvailable plus seatsSold must never exceed the original capacity, and overbookingLimit must be non-negative.")
+    (:meaning "enforces seat availability constraints"))
+
+  (class :air-yield-revenue-management/FareFiling
+    (:extends [:kotoba/Resource])
+    (:implements [:air-yield-revenue-management/DomainGovernedArtifact])
+    (:primary-key :air-yield-revenue-management/entityId)
+    (:required [:air-yield-revenue-management/entityId :air-yield-revenue-management/originCode :air-yield-revenue-management/destinationCode :air-yield-revenue-management/filingStatus :air-yield-revenue-management/submittedAt :air-yield-revenue-management/isEffective])
+    (:invariant "A FareFiling may only transition to accepted status when submittedAt is set and both originCode and destinationCode are valid IATA codes.")
+    (:meaning "manages fare filing submission and acceptance"))
+
+  (class :air-yield-revenue-management/RevenueReport
+    (:extends [:kotoba/Resource])
+    (:implements [:air-yield-revenue-management/DomainGovernedArtifact])
+    (:primary-key :air-yield-revenue-management/entityId)
+    (:required [:air-yield-revenue-management/entityId :air-yield-revenue-management/reportPeriodStart :air-yield-revenue-management/reportPeriodEnd :air-yield-revenue-management/totalRevenue :air-yield-revenue-management/loadFactor :air-yield-revenue-management/ancillaryRevenue])
+    (:invariant "totalRevenue and ancillaryRevenue must be non-negative, and reportPeriodStart must precede reportPeriodEnd.")
+    (:meaning "aggregates and validates revenue data"))
+
+  (class :air-yield-revenue-management/DemandForecast
+    (:extends [:kotoba/Resource])
+    (:implements [:air-yield-revenue-management/DomainGovernedArtifact])
+    (:primary-key :air-yield-revenue-management/entityId)
+    (:required [:air-yield-revenue-management/entityId :air-yield-revenue-management/routeCode :air-yield-revenue-management/forecastHorizon :air-yield-revenue-management/predictedDemand :air-yield-revenue-management/confidenceLevel :air-yield-revenue-management/generatedAt])
+    (:invariant "confidenceLevel must be between 0.0 and 1.0 inclusive, and forecastHorizon must be a positive integer.")
+    (:meaning "ensures forecast reliability"))
+
+  (class :air-yield-revenue-management/GroupBooking
+    (:extends [:kotoba/Resource])
+    (:implements [:air-yield-revenue-management/DomainGovernedArtifact])
+    (:primary-key :air-yield-revenue-management/entityId)
+    (:required [:air-yield-revenue-management/entityId :air-yield-revenue-management/groupSize :air-yield-revenue-management/contractedFare :air-yield-revenue-management/bookingStatus :air-yield-revenue-management/travelDate])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A group booking record for a block of seats negotiated at a contracted fare."))
+
+  (relation :air-yield-revenue-management/fareClassHasInventory
+    (:from :air-yield-revenue-management/FareClass)
+    (:to :air-yield-revenue-management/InventoryRecord)
+    (:foreign-key :air-yield-revenue-management/entityId))
+
+  (relation :air-yield-revenue-management/fareClassFiledAs
+    (:from :air-yield-revenue-management/FareClass)
+    (:to :air-yield-revenue-management/FareFiling)
+    (:foreign-key :air-yield-revenue-management/entityId))
+
+  (relation :air-yield-revenue-management/inventoryRecordFeedsForecast
+    (:from :air-yield-revenue-management/InventoryRecord)
+    (:to :air-yield-revenue-management/DemandForecast)
+    (:foreign-key :air-yield-revenue-management/entityId))
+
+  (relation :air-yield-revenue-management/revenueReportCoversInventory
+    (:from :air-yield-revenue-management/RevenueReport)
+    (:to :air-yield-revenue-management/InventoryRecord)
+    (:foreign-key :air-yield-revenue-management/entityId))
+
+  (relation :air-yield-revenue-management/groupBookingUsesFareClass
+    (:from :air-yield-revenue-management/GroupBooking)
+    (:to :air-yield-revenue-management/FareClass)
+    (:foreign-key :air-yield-revenue-management/entityId))
+
+  (action :air-yield-revenue-management/publish-fare-class
+    (:target :air-yield-revenue-management/FareClass)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Publishes a fare class to distribution channels, setting isPublished to true and recording the publication timestamp."))
+
+  (action :air-yield-revenue-management/adjust-inventory
+    (:target :air-yield-revenue-management/InventoryRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Adjusts the available seat count for an inventory record, respecting the overbooking limit."))
+
+  (action :air-yield-revenue-management/file-fare
+    (:target :air-yield-revenue-management/FareFiling)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Submits a fare filing to the upstream MCP router for distribution, transitioning filingStatus to pending."))
+
+  (action :air-yield-revenue-management/generate-demand-forecast
+    (:target :air-yield-revenue-management/DemandForecast)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Triggers generation of a new demand forecast for a route and horizon based on current inventory data."))
+
+  (action :air-yield-revenue-management/confirm-group-booking
+    (:target :air-yield-revenue-management/GroupBooking)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Confirms a pending group booking, decrementing inventory for the associated fare class."))
+
+)
