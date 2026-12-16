@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-air-yield under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,21 +128,24 @@ export const objFareClass = defineObject({
   apiName: "FareClass",
   displayName: "Fare Class",
   pluralDisplayName: "Fare Classes",
-  description: "A published fare class (e.g. Y, J, Q) with its booking code, cabin, and current availability.",
+  description: "A published fare class representing a bookable seat inventory tier with associated pricing and booking rules.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    bookingCode: str(),
-    cabin: str(),
-    fareAmount: dbl(),
-    isPublished: bool(),
+    fareClassCode: str(),
+    cabinCode: str(),
+    baseFareAmount: dbl(),
+    refundable: bool(),
     publishedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -108,21 +155,25 @@ export const objInventoryRecord = defineObject({
   apiName: "InventoryRecord",
   displayName: "Inventory Record",
   pluralDisplayName: "Inventory Records",
-  description: "A seat inventory record for a specific flight and fare class combination, tracking available and sold seats.",
+  description: "A seat inventory record tracking available, sold, and blocked seats for a specific flight and fare class.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     flightNumber: str(),
-    departureDate: ts(),
+    departureAirportCode: str(),
+    arrivalAirportCode: str(),
     seatsAvailable: int(),
     seatsSold: int(),
-    overbookingLimit: int(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    seatsBlocked: int(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -132,69 +183,25 @@ export const objFareFiling = defineObject({
   apiName: "FareFiling",
   displayName: "Fare Filing",
   pluralDisplayName: "Fare Filings",
-  description: "A fare filing record submitted to distribution systems (GDS) for a specific fare class and route.",
+  description: "A fare filing record submitted to distribution systems containing fare rules, routing, and advance purchase requirements.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    originCode: str(),
-    destinationCode: str(),
+    filingNumber: str(),
+    fareClassCode: str(),
+    advancePurchaseDays: int(),
+    maxStayDays: int(),
+    filedAt: ts(),
     filingStatus: str(),
-    submittedAt: ts(),
-    isEffective: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objRevenueReport = defineObject({
-  apiName: "RevenueReport",
-  displayName: "Revenue Report",
-  pluralDisplayName: "Revenue Reports",
-  description: "A periodic revenue report aggregating fare revenue, load factor, and ancillary income for a given period.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    reportPeriodStart: ts(),
-    reportPeriodEnd: ts(),
-    totalRevenue: dbl(),
-    loadFactor: dbl(),
-    ancillaryRevenue: dbl(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objDemandForecast = defineObject({
-  apiName: "DemandForecast",
-  displayName: "Demand Forecast",
-  pluralDisplayName: "Demand Forecasts",
-  description: "A demand forecasting record predicting future booking volumes for a route and time horizon.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    routeCode: str(),
-    forecastHorizon: int(),
-    predictedDemand: int(),
-    confidenceLevel: dbl(),
-    generatedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -204,20 +211,80 @@ export const objGroupBooking = defineObject({
   apiName: "GroupBooking",
   displayName: "Group Booking",
   pluralDisplayName: "Group Bookings",
-  description: "A group booking record for a block of seats negotiated at a contracted fare.",
+  description: "A group booking record for bulk seat reservations with negotiated pricing and cancellation terms.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    groupSize: int(),
-    contractedFare: dbl(),
-    bookingStatus: str(),
-    travelDate: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    bookingReference: str(),
+    numberOfPassengers: int(),
+    negotiatedFareAmount: dbl(),
+    cancellationPenaltyPercent: dbl(),
+    confirmedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objDemandForecast = defineObject({
+  apiName: "DemandForecast",
+  displayName: "Demand Forecast",
+  pluralDisplayName: "Demand Forecasts",
+  description: "A demand forecast record predicting future booking volumes for a flight and fare class combination.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    forecastHorizonDays: int(),
+    predictedDemand: dbl(),
+    confidenceIntervalLow: dbl(),
+    confidenceIntervalHigh: dbl(),
+    generatedAt: ts(),
+    modelVersion: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objRevenueReport = defineObject({
+  apiName: "RevenueReport",
+  displayName: "Revenue Report",
+  pluralDisplayName: "Revenue Reports",
+  description: "A revenue report aggregating fare revenue, load factor, and ancillary income for a given reporting period.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    reportingPeriodStart: ts(),
+    reportingPeriodEnd: ts(),
+    totalRevenueAmount: dbl(),
+    loadFactorPercent: dbl(),
+    yieldPerSeat: dbl(),
+    publishedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -246,14 +313,14 @@ export const linkFareClassHasInventory = defineLink({
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkFareClassFiledAs = defineLink({
-  apiName: "fareClassFiledAs",
+export const linkFareClassHasFareFiling = defineLink({
+  apiName: "fareClassHasFareFiling",
   one: {
     object: objFareClass,
     metadata: {
-      apiName: "filings",
-      displayName: "filings",
-      pluralDisplayName: "filings",
+      apiName: "fareFilings",
+      displayName: "fareFilings",
+      pluralDisplayName: "fareFilings",
       visibility: "NORMAL",
     },
   },
@@ -269,14 +336,14 @@ export const linkFareClassFiledAs = defineLink({
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkInventoryRecordFeedsForecast = defineLink({
-  apiName: "inventoryRecordFeedsForecast",
+export const linkInventoryRecordHasDemandForecast = defineLink({
+  apiName: "inventoryRecordHasDemandForecast",
   one: {
     object: objInventoryRecord,
     metadata: {
-      apiName: "forecasts",
-      displayName: "forecasts",
-      pluralDisplayName: "forecasts",
+      apiName: "demandForecasts",
+      displayName: "demandForecasts",
+      pluralDisplayName: "demandForecasts",
       visibility: "NORMAL",
     },
   },
@@ -292,14 +359,37 @@ export const linkInventoryRecordFeedsForecast = defineLink({
   manyForeignKeyProperty: "entityId",
 });
 
+export const linkGroupBookingUsesFareClass = defineLink({
+  apiName: "groupBookingUsesFareClass",
+  one: {
+    object: objGroupBooking,
+    metadata: {
+      apiName: "groupBookings",
+      displayName: "groupBookings",
+      pluralDisplayName: "groupBookings",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objFareClass,
+    metadata: {
+      apiName: "fareClass",
+      displayName: "fareClass",
+      pluralDisplayName: "fareClass",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
 export const linkRevenueReportCoversInventory = defineLink({
   apiName: "revenueReportCoversInventory",
   one: {
     object: objRevenueReport,
     metadata: {
-      apiName: "coveredInventoryRecords",
-      displayName: "coveredInventoryRecords",
-      pluralDisplayName: "coveredInventoryRecords",
+      apiName: "inventoryRecords",
+      displayName: "inventoryRecords",
+      pluralDisplayName: "inventoryRecords",
       visibility: "NORMAL",
     },
   },
@@ -315,40 +405,63 @@ export const linkRevenueReportCoversInventory = defineLink({
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkGroupBookingUsesFareClass = defineLink({
-  apiName: "groupBookingUsesFareClass",
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "airYieldRevenueManagementToRepositoryAnchor",
   one: {
-    object: objGroupBooking,
+    object: extRepositoryAnchor as unknown as ObjectType,
     metadata: {
-      apiName: "fareClasses",
-      displayName: "fareClasses",
-      pluralDisplayName: "fareClasses",
+      apiName: "airYieldRevenueManagementGovernedRecords",
+      displayName: "airYieldRevenueManagementGovernedRecords",
+      pluralDisplayName: "airYieldRevenueManagementGovernedRecords",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objFareClass,
     metadata: {
-      apiName: "groupBookings",
-      displayName: "groupBookings",
-      pluralDisplayName: "groupBookings",
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "airYieldRevenueManagementToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "airYieldRevenueManagementDomainItems",
+      displayName: "airYieldRevenueManagementDomainItems",
+      pluralDisplayName: "airYieldRevenueManagementDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objFareClass,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
 export const actionPublishFareClass = defineCreateObjectAction({
   objectType: objFareClass,
   apiName: "publish-fare-class",
   displayName: "Publish Fare Class",
-  description: "Publishes a fare class to distribution channels, setting isPublished to true and recording the publication timestamp.",
+  description: "Publishes a new fare class making it available for booking across distribution channels.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    bookingCode: reqStr(),
-    cabin: reqStr(),
-    fareAmount: reqDbl(),
+    fareClassCode: reqStr(),
+    cabinCode: reqStr(),
+    baseFareAmount: reqDbl(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -361,13 +474,13 @@ export const actionAdjustInventory = defineCreateObjectAction({
   objectType: objInventoryRecord,
   apiName: "adjust-inventory",
   displayName: "Adjust Inventory",
-  description: "Adjusts the available seat count for an inventory record, respecting the overbooking limit.",
+  description: "Adjusts the available seat count for a flight and fare class, accounting for overbooking or operational blocks.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     flightNumber: reqStr(),
-    departureDate: reqTs(),
-    seatsAvailable: reqInt(),
+    departureAirportCode: reqStr(),
+    arrivalAirportCode: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -380,32 +493,13 @@ export const actionFileFare = defineCreateObjectAction({
   objectType: objFareFiling,
   apiName: "file-fare",
   displayName: "File Fare",
-  description: "Submits a fare filing to the upstream MCP router for distribution, transitioning filingStatus to pending.",
+  description: "Submits a fare filing with routing rules and advance purchase requirements to the distribution system.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    originCode: reqStr(),
-    destinationCode: reqStr(),
-    filingStatus: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionGenerateDemandForecast = defineCreateObjectAction({
-  objectType: objDemandForecast,
-  apiName: "generate-demand-forecast",
-  displayName: "Generate Demand Forecast",
-  description: "Triggers generation of a new demand forecast for a route and horizon based on current inventory data.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    routeCode: reqStr(),
-    forecastHorizon: reqInt(),
-    predictedDemand: reqInt(),
+    filingNumber: reqStr(),
+    fareClassCode: reqStr(),
+    advancePurchaseDays: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -418,13 +512,51 @@ export const actionConfirmGroupBooking = defineCreateObjectAction({
   objectType: objGroupBooking,
   apiName: "confirm-group-booking",
   displayName: "Confirm Group Booking",
-  description: "Confirms a pending group booking, decrementing inventory for the associated fare class.",
+  description: "Confirms a group booking and reserves the required seats from inventory.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    groupSize: reqInt(),
-    contractedFare: reqDbl(),
-    bookingStatus: reqStr(),
+    bookingReference: reqStr(),
+    numberOfPassengers: reqInt(),
+    negotiatedFareAmount: reqDbl(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionGenerateDemandForecast = defineCreateObjectAction({
+  objectType: objDemandForecast,
+  apiName: "generate-demand-forecast",
+  displayName: "Generate Demand Forecast",
+  description: "Triggers generation of a demand forecast for a flight and fare class combination using the current forecasting model.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    forecastHorizonDays: reqInt(),
+    predictedDemand: reqDbl(),
+    confidenceIntervalLow: reqDbl(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionPublishRevenueReport = defineCreateObjectAction({
+  objectType: objRevenueReport,
+  apiName: "publish-revenue-report",
+  displayName: "Publish Revenue Report",
+  description: "Finalizes and publishes a revenue report for the specified reporting period.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    reportingPeriodStart: reqTs(),
+    reportingPeriodEnd: reqTs(),
+    totalRevenueAmount: reqDbl(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

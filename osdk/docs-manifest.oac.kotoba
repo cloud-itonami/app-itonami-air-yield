@@ -1,0 +1,30 @@
+; Markdown Documentation OaC Manifest for cloud-itonami/app-itonami-air-yield
+; Metadata + SHA-256 index only (full-text-held: false, ADR-0093 safe).
+
+(ontology cloud.itonami.airyieldrevenuemanagement.docs
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:authority "cloud-itonami/app-itonami-air-yield")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba"])
+  (:md-count 3)
+  (:full-text-held false)
+
+  (instance :gov/DocumentationArtifact :md/doc-1
+    (:md/path "MIGRATION-TODO.md")
+    (:md/role :doc)
+    (:md/bytes 2107)
+    (:md/sha256 "afcd202ad9c61b256e552f760c3fa3b1617c35634512681627a65896ddf5ac93"))
+
+  (instance :gov/DocumentationArtifact :md/doc-2
+    (:md/path "README.md")
+    (:md/role :readme)
+    (:md/bytes 14792)
+    (:md/sha256 "f8a5c00bf8c3746676215fc30ef70b56cdab0fe59f8462cf98bd87d93eafb821"))
+
+  (instance :gov/DocumentationArtifact :md/doc-3
+    (:md/path "docs/operator-quickstart.md")
+    (:md/role :doc)
+    (:md/bytes 16233)
+    (:md/sha256 "14f0b46f4dee391d4abf77d4440fce60e9a7a65b5639fe387f100de68e53f6d8"))
+
+)

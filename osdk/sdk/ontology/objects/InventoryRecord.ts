@@ -19,26 +19,42 @@ import type {
 
 export namespace InventoryRecord {
   export type PropertyKeys =
+    | 'arrivalAirportCode'
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'departureDate'
+    | 'departureAirportCode'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'flightNumber'
     | 'governanceStatus'
-    | 'overbookingLimit'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'seatsAvailable'
+    | 'seatsBlocked'
     | 'seatsSold'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
+    readonly demandForecasts: DemandForecast.ObjectSet;
     readonly fareClass: $SingleLinkAccessor<FareClass>;
-    readonly forecasts: DemandForecast.ObjectSet;
     readonly revenueReport: $SingleLinkAccessor<RevenueReport>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'ArrivalAirportCode'
+     */
+    readonly arrivalAirportCode: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -48,9 +64,9 @@ export namespace InventoryRecord {
     /**
      *   property status: active
      *
-     *   display name: 'DepartureDate'
+     *   display name: 'DepartureAirportCode'
      */
-    readonly departureDate: $PropType['timestamp'] | undefined;
+    readonly departureAirportCode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -84,15 +100,27 @@ export namespace InventoryRecord {
     /**
      *   property status: active
      *
-     *   display name: 'OverbookingLimit'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly overbookingLimit: $PropType['integer'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'SeatsAvailable'
      */
     readonly seatsAvailable: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SeatsBlocked'
+     */
+    readonly seatsBlocked: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -141,7 +169,7 @@ export interface InventoryRecord extends $ObjectTypeDefinition {
     strictProps: InventoryRecord.StrictProps;
     requiredProps: 'entityId';
     apiName: 'InventoryRecord';
-    description: 'A seat inventory record for a specific flight and fare class combination, tracking available and sold seats.';
+    description: 'A seat inventory record tracking available, sold, and blocked seats for a specific flight and fare class.';
     displayName: 'Inventory Record';
     icon: {
       type: 'blueprint';
@@ -150,14 +178,14 @@ export interface InventoryRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
+      demandForecasts: $ObjectMetadata.Link<DemandForecast, true>;
       fareClass: $ObjectMetadata.Link<FareClass, false>;
-      forecasts: $ObjectMetadata.Link<DemandForecast, true>;
       revenueReport: $ObjectMetadata.Link<RevenueReport, false>;
     };
     pluralDisplayName: '';
@@ -167,15 +195,27 @@ export interface InventoryRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'ArrivalAirportCode'
+       */
+      arrivalAirportCode: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'DepartureDate'
+       *   display name: 'DepartureAirportCode'
        */
-      departureDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      departureAirportCode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -209,15 +249,27 @@ export interface InventoryRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'OverbookingLimit'
+       *   display name: 'OntologyVerificationState'
        */
-      overbookingLimit: $PropertyDef<'integer', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'SeatsAvailable'
        */
       seatsAvailable: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SeatsBlocked'
+       */
+      seatsBlocked: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *

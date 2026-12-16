@@ -11,10 +11,22 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace generateDemandForecast {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    confidenceLevel: {
-      displayName: 'ConfidenceLevel';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
+      type: 'string';
+    };
+    confidenceIntervalHigh: {
+      displayName: 'ConfidenceIntervalHigh';
+      multiplicity: false;
+      nullable: true;
+      type: 'double';
+    };
+    confidenceIntervalLow: {
+      displayName: 'ConfidenceIntervalLow';
+      multiplicity: false;
+      nullable: false;
       type: 'double';
     };
     createdAt: {
@@ -41,8 +53,8 @@ export namespace generateDemandForecast {
       nullable: false;
       type: 'string';
     };
-    forecastHorizon: {
-      displayName: 'ForecastHorizon';
+    forecastHorizonDays: {
+      displayName: 'ForecastHorizonDays';
       multiplicity: false;
       nullable: false;
       type: 'integer';
@@ -59,16 +71,28 @@ export namespace generateDemandForecast {
       nullable: false;
       type: 'string';
     };
+    modelVersion: {
+      displayName: 'ModelVersion';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     predictedDemand: {
       displayName: 'PredictedDemand';
       multiplicity: false;
       nullable: false;
-      type: 'integer';
+      type: 'double';
     };
-    routeCode: {
-      displayName: 'RouteCode';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -86,10 +110,14 @@ export namespace generateDemandForecast {
   };
 
   /**
-   * Triggers generation of a new demand forecast for a route and horizon based on current inventory data.
+   * Triggers generation of a demand forecast for a flight and fare class combination using the current forecasting model.
    */
   export interface Params {
-    readonly confidenceLevel?: ActionParam.PrimitiveType<'double'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly confidenceIntervalHigh?: ActionParam.PrimitiveType<'double'> | null;
+
+    readonly confidenceIntervalLow: ActionParam.PrimitiveType<'double'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -99,15 +127,19 @@ export namespace generateDemandForecast {
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly forecastHorizon: ActionParam.PrimitiveType<'integer'>;
+    readonly forecastHorizonDays: ActionParam.PrimitiveType<'integer'>;
 
     readonly generatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly predictedDemand: ActionParam.PrimitiveType<'integer'>;
+    readonly modelVersion?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly routeCode: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly predictedDemand: ActionParam.PrimitiveType<'double'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +149,7 @@ export namespace generateDemandForecast {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Triggers generation of a new demand forecast for a route and horizon based on current inventory data.
+     * Triggers generation of a demand forecast for a flight and fare class combination using the current forecasting model.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: generateDemandForecast.Params,
@@ -132,29 +164,33 @@ export namespace generateDemandForecast {
 }
 
 /**
- * Triggers generation of a new demand forecast for a route and horizon based on current inventory data.
+ * Triggers generation of a demand forecast for a flight and fare class combination using the current forecasting model.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"double">} [confidenceLevel]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"double">} [confidenceIntervalHigh]
+ * @param {ActionParam.PrimitiveType<"double">} confidenceIntervalLow
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"integer">} forecastHorizon
+ * @param {ActionParam.PrimitiveType<"integer">} forecastHorizonDays
  * @param {ActionParam.PrimitiveType<"timestamp">} [generatedAt]
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"integer">} predictedDemand
- * @param {ActionParam.PrimitiveType<"string">} routeCode
+ * @param {ActionParam.PrimitiveType<"string">} [modelVersion]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"double">} predictedDemand
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface generateDemandForecast extends ActionDefinition<generateDemandForecast.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'generateDemandForecast';
-    description: 'Triggers generation of a new demand forecast for a route and horizon based on current inventory data.';
+    description: 'Triggers generation of a demand forecast for a flight and fare class combination using the current forecasting model.';
     displayName: 'Generate Demand Forecast';
     modifiedEntities: {
       DemandForecast: {

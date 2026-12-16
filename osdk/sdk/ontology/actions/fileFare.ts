@@ -11,17 +11,23 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace fileFare {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    advancePurchaseDays: {
+      displayName: 'AdvancePurchaseDays';
+      multiplicity: false;
+      nullable: false;
+      type: 'integer';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
-    };
-    destinationCode: {
-      displayName: 'DestinationCode';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -41,10 +47,28 @@ export namespace fileFare {
       nullable: false;
       type: 'string';
     };
+    fareClassCode: {
+      displayName: 'FareClassCode';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    filedAt: {
+      displayName: 'FiledAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    filingNumber: {
+      displayName: 'FilingNumber';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
     filingStatus: {
       displayName: 'FilingStatus';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     governanceStatus: {
@@ -53,23 +77,23 @@ export namespace fileFare {
       nullable: false;
       type: 'string';
     };
-    isEffective: {
-      displayName: 'IsEffective';
+    maxStayDays: {
+      displayName: 'MaxStayDays';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'integer';
     };
-    originCode: {
-      displayName: 'OriginCode';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
-    submittedAt: {
-      displayName: 'SubmittedAt';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,12 +110,14 @@ export namespace fileFare {
   };
 
   /**
-   * Submits a fare filing to the upstream MCP router for distribution, transitioning filingStatus to pending.
+   * Submits a fare filing with routing rules and advance purchase requirements to the distribution system.
    */
   export interface Params {
-    readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly advancePurchaseDays: ActionParam.PrimitiveType<'integer'>;
 
-    readonly destinationCode: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -99,15 +125,21 @@ export namespace fileFare {
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly filingStatus: ActionParam.PrimitiveType<'string'>;
+    readonly fareClassCode: ActionParam.PrimitiveType<'string'>;
+
+    readonly filedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly filingNumber: ActionParam.PrimitiveType<'string'>;
+
+    readonly filingStatus?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isEffective?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly maxStayDays?: ActionParam.PrimitiveType<'integer'> | null;
 
-    readonly originCode: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly submittedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +149,7 @@ export namespace fileFare {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Submits a fare filing to the upstream MCP router for distribution, transitioning filingStatus to pending.
+     * Submits a fare filing with routing rules and advance purchase requirements to the distribution system.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: fileFare.Params,
@@ -132,29 +164,33 @@ export namespace fileFare {
 }
 
 /**
- * Submits a fare filing to the upstream MCP router for distribution, transitioning filingStatus to pending.
+ * Submits a fare filing with routing rules and advance purchase requirements to the distribution system.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"integer">} advancePurchaseDays
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"string">} destinationCode
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"string">} filingStatus
+ * @param {ActionParam.PrimitiveType<"string">} fareClassCode
+ * @param {ActionParam.PrimitiveType<"timestamp">} [filedAt]
+ * @param {ActionParam.PrimitiveType<"string">} filingNumber
+ * @param {ActionParam.PrimitiveType<"string">} [filingStatus]
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isEffective]
- * @param {ActionParam.PrimitiveType<"string">} originCode
- * @param {ActionParam.PrimitiveType<"timestamp">} [submittedAt]
+ * @param {ActionParam.PrimitiveType<"integer">} [maxStayDays]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface fileFare extends ActionDefinition<fileFare.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'fileFare';
-    description: 'Submits a fare filing to the upstream MCP router for distribution, transitioning filingStatus to pending.';
+    description: 'Submits a fare filing with routing rules and advance purchase requirements to the distribution system.';
     displayName: 'File Fare';
     modifiedEntities: {
       FareFiling: {

@@ -17,16 +17,20 @@ import type {
 
 export namespace FareFiling {
   export type PropertyKeys =
+    | 'advancePurchaseDays'
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'destinationCode'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
+    | 'fareClassCode'
+    | 'filedAt'
+    | 'filingNumber'
     | 'filingStatus'
     | 'governanceStatus'
-    | 'isEffective'
-    | 'originCode'
-    | 'submittedAt'
+    | 'maxStayDays'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
@@ -38,15 +42,21 @@ export namespace FareFiling {
     /**
      *   property status: active
      *
-     *   display name: 'CreatedAt'
+     *   display name: 'AdvancePurchaseDays'
      */
-    readonly createdAt: $PropType['timestamp'] | undefined;
+    readonly advancePurchaseDays: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'DestinationCode'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly destinationCode: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CreatedAt'
+     */
+    readonly createdAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -68,6 +78,24 @@ export namespace FareFiling {
     /**
      *   property status: active
      *
+     *   display name: 'FareClassCode'
+     */
+    readonly fareClassCode: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'FiledAt'
+     */
+    readonly filedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'FilingNumber'
+     */
+    readonly filingNumber: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'FilingStatus'
      */
     readonly filingStatus: $PropType['string'] | undefined;
@@ -80,21 +108,21 @@ export namespace FareFiling {
     /**
      *   property status: active
      *
-     *   display name: 'IsEffective'
+     *   display name: 'MaxStayDays'
      */
-    readonly isEffective: $PropType['boolean'] | undefined;
+    readonly maxStayDays: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'OriginCode'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly originCode: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SubmittedAt'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly submittedAt: $PropType['timestamp'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +165,7 @@ export interface FareFiling extends $ObjectTypeDefinition {
     strictProps: FareFiling.StrictProps;
     requiredProps: 'entityId';
     apiName: 'FareFiling';
-    description: 'A fare filing record submitted to distribution systems (GDS) for a specific fare class and route.';
+    description: 'A fare filing record submitted to distribution systems containing fare rules, routing, and advance purchase requirements.';
     displayName: 'Fare Filing';
     icon: {
       type: 'blueprint';
@@ -146,10 +174,10 @@ export interface FareFiling extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       fareClass: $ObjectMetadata.Link<FareClass, false>;
@@ -161,15 +189,21 @@ export interface FareFiling extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CreatedAt'
+       *   display name: 'AdvancePurchaseDays'
        */
-      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      advancePurchaseDays: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'DestinationCode'
+       *   display name: 'CanonicalTargetId'
        */
-      destinationCode: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CreatedAt'
+       */
+      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -191,6 +225,24 @@ export interface FareFiling extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'FareClassCode'
+       */
+      fareClassCode: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'FiledAt'
+       */
+      filedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'FilingNumber'
+       */
+      filingNumber: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'FilingStatus'
        */
       filingStatus: $PropertyDef<'string', 'nullable', 'single'>;
@@ -203,21 +255,21 @@ export interface FareFiling extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsEffective'
+       *   display name: 'MaxStayDays'
        */
-      isEffective: $PropertyDef<'boolean', 'nullable', 'single'>;
+      maxStayDays: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'OriginCode'
+       *   display name: 'OntologyVerificationState'
        */
-      originCode: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SubmittedAt'
+       *   display name: 'RepositoryAnchorId'
        */
-      submittedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

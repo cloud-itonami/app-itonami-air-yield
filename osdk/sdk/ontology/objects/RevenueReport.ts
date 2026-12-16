@@ -17,30 +17,34 @@ import type {
 
 export namespace RevenueReport {
   export type PropertyKeys =
-    | 'ancillaryRevenue'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'loadFactor'
-    | 'reportPeriodEnd'
-    | 'reportPeriodStart'
-    | 'totalRevenue'
+    | 'loadFactorPercent'
+    | 'ontologyVerificationState'
+    | 'publishedAt'
+    | 'reportingPeriodEnd'
+    | 'reportingPeriodStart'
+    | 'repositoryAnchorId'
+    | 'totalRevenueAmount'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'yieldPerSeat';
 
   export interface Links {
-    readonly coveredInventoryRecords: InventoryRecord.ObjectSet;
+    readonly inventoryRecords: InventoryRecord.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AncillaryRevenue'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly ancillaryRevenue: $PropType['double'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -74,27 +78,45 @@ export namespace RevenueReport {
     /**
      *   property status: active
      *
-     *   display name: 'LoadFactor'
+     *   display name: 'LoadFactorPercent'
      */
-    readonly loadFactor: $PropType['double'] | undefined;
+    readonly loadFactorPercent: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ReportPeriodEnd'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly reportPeriodEnd: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ReportPeriodStart'
+     *   display name: 'PublishedAt'
      */
-    readonly reportPeriodStart: $PropType['timestamp'] | undefined;
+    readonly publishedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TotalRevenue'
+     *   display name: 'ReportingPeriodEnd'
      */
-    readonly totalRevenue: $PropType['double'] | undefined;
+    readonly reportingPeriodEnd: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ReportingPeriodStart'
+     */
+    readonly reportingPeriodStart: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TotalRevenueAmount'
+     */
+    readonly totalRevenueAmount: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -107,6 +129,12 @@ export namespace RevenueReport {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'YieldPerSeat'
+     */
+    readonly yieldPerSeat: $PropType['double'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -137,7 +165,7 @@ export interface RevenueReport extends $ObjectTypeDefinition {
     strictProps: RevenueReport.StrictProps;
     requiredProps: 'entityId';
     apiName: 'RevenueReport';
-    description: 'A periodic revenue report aggregating fare revenue, load factor, and ancillary income for a given period.';
+    description: 'A revenue report aggregating fare revenue, load factor, and ancillary income for a given reporting period.';
     displayName: 'Revenue Report';
     icon: {
       type: 'blueprint';
@@ -146,13 +174,13 @@ export interface RevenueReport extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      coveredInventoryRecords: $ObjectMetadata.Link<InventoryRecord, true>;
+      inventoryRecords: $ObjectMetadata.Link<InventoryRecord, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -161,9 +189,9 @@ export interface RevenueReport extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'AncillaryRevenue'
+       *   display name: 'CanonicalTargetId'
        */
-      ancillaryRevenue: $PropertyDef<'double', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -197,27 +225,45 @@ export interface RevenueReport extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'LoadFactor'
+       *   display name: 'LoadFactorPercent'
        */
-      loadFactor: $PropertyDef<'double', 'nullable', 'single'>;
+      loadFactorPercent: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ReportPeriodEnd'
+       *   display name: 'OntologyVerificationState'
        */
-      reportPeriodEnd: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ReportPeriodStart'
+       *   display name: 'PublishedAt'
        */
-      reportPeriodStart: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      publishedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TotalRevenue'
+       *   display name: 'ReportingPeriodEnd'
        */
-      totalRevenue: $PropertyDef<'double', 'nullable', 'single'>;
+      reportingPeriodEnd: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ReportingPeriodStart'
+       */
+      reportingPeriodStart: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TotalRevenueAmount'
+       */
+      totalRevenueAmount: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -230,6 +276,12 @@ export interface RevenueReport extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'YieldPerSeat'
+       */
+      yieldPerSeat: $PropertyDef<'double', 'nullable', 'single'>;
     };
     rid: 'ri.RevenueReport';
     status: 'ACTIVE';
