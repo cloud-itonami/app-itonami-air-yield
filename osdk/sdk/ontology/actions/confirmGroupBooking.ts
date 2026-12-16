@@ -11,17 +11,29 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace confirmGroupBooking {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    bookingStatus: {
-      displayName: 'BookingStatus';
+    bookingReference: {
+      displayName: 'BookingReference';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    contractedFare: {
-      displayName: 'ContractedFare';
+    cancellationPenaltyPercent: {
+      displayName: 'CancellationPenaltyPercent';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'double';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    confirmedAt: {
+      displayName: 'ConfirmedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -53,17 +65,29 @@ export namespace confirmGroupBooking {
       nullable: false;
       type: 'string';
     };
-    groupSize: {
-      displayName: 'GroupSize';
+    negotiatedFareAmount: {
+      displayName: 'NegotiatedFareAmount';
+      multiplicity: false;
+      nullable: false;
+      type: 'double';
+    };
+    numberOfPassengers: {
+      displayName: 'NumberOfPassengers';
       multiplicity: false;
       nullable: false;
       type: 'integer';
     };
-    travelDate: {
-      displayName: 'TravelDate';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -80,12 +104,16 @@ export namespace confirmGroupBooking {
   };
 
   /**
-   * Confirms a pending group booking, decrementing inventory for the associated fare class.
+   * Confirms a group booking and reserves the required seats from inventory.
    */
   export interface Params {
-    readonly bookingStatus: ActionParam.PrimitiveType<'string'>;
+    readonly bookingReference: ActionParam.PrimitiveType<'string'>;
 
-    readonly contractedFare: ActionParam.PrimitiveType<'double'>;
+    readonly cancellationPenaltyPercent?: ActionParam.PrimitiveType<'double'> | null;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly confirmedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -97,9 +125,13 @@ export namespace confirmGroupBooking {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly groupSize: ActionParam.PrimitiveType<'integer'>;
+    readonly negotiatedFareAmount: ActionParam.PrimitiveType<'double'>;
 
-    readonly travelDate?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly numberOfPassengers: ActionParam.PrimitiveType<'integer'>;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +141,7 @@ export namespace confirmGroupBooking {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Confirms a pending group booking, decrementing inventory for the associated fare class.
+     * Confirms a group booking and reserves the required seats from inventory.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: confirmGroupBooking.Params,
@@ -124,28 +156,32 @@ export namespace confirmGroupBooking {
 }
 
 /**
- * Confirms a pending group booking, decrementing inventory for the associated fare class.
+ * Confirms a group booking and reserves the required seats from inventory.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} bookingStatus
- * @param {ActionParam.PrimitiveType<"double">} contractedFare
+ * @param {ActionParam.PrimitiveType<"string">} bookingReference
+ * @param {ActionParam.PrimitiveType<"double">} [cancellationPenaltyPercent]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [confirmedAt]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"integer">} groupSize
- * @param {ActionParam.PrimitiveType<"timestamp">} [travelDate]
+ * @param {ActionParam.PrimitiveType<"double">} negotiatedFareAmount
+ * @param {ActionParam.PrimitiveType<"integer">} numberOfPassengers
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface confirmGroupBooking extends ActionDefinition<confirmGroupBooking.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'confirmGroupBooking';
-    description: 'Confirms a pending group booking, decrementing inventory for the associated fare class.';
+    description: 'Confirms a group booking and reserves the required seats from inventory.';
     displayName: 'Confirm Group Booking';
     modifiedEntities: {
       GroupBooking: {

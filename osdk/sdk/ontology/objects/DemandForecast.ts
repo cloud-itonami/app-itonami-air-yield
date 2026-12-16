@@ -17,16 +17,20 @@ import type {
 
 export namespace DemandForecast {
   export type PropertyKeys =
-    | 'confidenceLevel'
+    | 'canonicalTargetId'
+    | 'confidenceIntervalHigh'
+    | 'confidenceIntervalLow'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
-    | 'forecastHorizon'
+    | 'forecastHorizonDays'
     | 'generatedAt'
     | 'governanceStatus'
+    | 'modelVersion'
+    | 'ontologyVerificationState'
     | 'predictedDemand'
-    | 'routeCode'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
@@ -38,9 +42,21 @@ export namespace DemandForecast {
     /**
      *   property status: active
      *
-     *   display name: 'ConfidenceLevel'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly confidenceLevel: $PropType['double'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ConfidenceIntervalHigh'
+     */
+    readonly confidenceIntervalHigh: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ConfidenceIntervalLow'
+     */
+    readonly confidenceIntervalLow: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -68,9 +84,9 @@ export namespace DemandForecast {
     /**
      *   property status: active
      *
-     *   display name: 'ForecastHorizon'
+     *   display name: 'ForecastHorizonDays'
      */
-    readonly forecastHorizon: $PropType['integer'] | undefined;
+    readonly forecastHorizonDays: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -86,15 +102,27 @@ export namespace DemandForecast {
     /**
      *   property status: active
      *
-     *   display name: 'PredictedDemand'
+     *   display name: 'ModelVersion'
      */
-    readonly predictedDemand: $PropType['integer'] | undefined;
+    readonly modelVersion: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RouteCode'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly routeCode: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'PredictedDemand'
+     */
+    readonly predictedDemand: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +165,7 @@ export interface DemandForecast extends $ObjectTypeDefinition {
     strictProps: DemandForecast.StrictProps;
     requiredProps: 'entityId';
     apiName: 'DemandForecast';
-    description: 'A demand forecasting record predicting future booking volumes for a route and time horizon.';
+    description: 'A demand forecast record predicting future booking volumes for a flight and fare class combination.';
     displayName: 'Demand Forecast';
     icon: {
       type: 'blueprint';
@@ -146,10 +174,10 @@ export interface DemandForecast extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       inventoryRecord: $ObjectMetadata.Link<InventoryRecord, false>;
@@ -161,9 +189,21 @@ export interface DemandForecast extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ConfidenceLevel'
+       *   display name: 'CanonicalTargetId'
        */
-      confidenceLevel: $PropertyDef<'double', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ConfidenceIntervalHigh'
+       */
+      confidenceIntervalHigh: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ConfidenceIntervalLow'
+       */
+      confidenceIntervalLow: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -191,9 +231,9 @@ export interface DemandForecast extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ForecastHorizon'
+       *   display name: 'ForecastHorizonDays'
        */
-      forecastHorizon: $PropertyDef<'integer', 'nullable', 'single'>;
+      forecastHorizonDays: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -209,15 +249,27 @@ export interface DemandForecast extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'PredictedDemand'
+       *   display name: 'ModelVersion'
        */
-      predictedDemand: $PropertyDef<'integer', 'nullable', 'single'>;
+      modelVersion: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RouteCode'
+       *   display name: 'OntologyVerificationState'
        */
-      routeCode: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'PredictedDemand'
+       */
+      predictedDemand: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

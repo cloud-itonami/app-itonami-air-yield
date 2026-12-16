@@ -17,35 +17,51 @@ import type {
 
 export namespace GroupBooking {
   export type PropertyKeys =
-    | 'bookingStatus'
-    | 'contractedFare'
+    | 'bookingReference'
+    | 'cancellationPenaltyPercent'
+    | 'canonicalTargetId'
+    | 'confirmedAt'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'groupSize'
-    | 'travelDate'
+    | 'negotiatedFareAmount'
+    | 'numberOfPassengers'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly fareClasses: FareClass.ObjectSet;
+    readonly groupBookings: FareClass.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'BookingStatus'
+     *   display name: 'BookingReference'
      */
-    readonly bookingStatus: $PropType['string'] | undefined;
+    readonly bookingReference: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ContractedFare'
+     *   display name: 'CancellationPenaltyPercent'
      */
-    readonly contractedFare: $PropType['double'] | undefined;
+    readonly cancellationPenaltyPercent: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ConfirmedAt'
+     */
+    readonly confirmedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -79,15 +95,27 @@ export namespace GroupBooking {
     /**
      *   property status: active
      *
-     *   display name: 'GroupSize'
+     *   display name: 'NegotiatedFareAmount'
      */
-    readonly groupSize: $PropType['integer'] | undefined;
+    readonly negotiatedFareAmount: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TravelDate'
+     *   display name: 'NumberOfPassengers'
      */
-    readonly travelDate: $PropType['timestamp'] | undefined;
+    readonly numberOfPassengers: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,7 +158,7 @@ export interface GroupBooking extends $ObjectTypeDefinition {
     strictProps: GroupBooking.StrictProps;
     requiredProps: 'entityId';
     apiName: 'GroupBooking';
-    description: 'A group booking record for a block of seats negotiated at a contracted fare.';
+    description: 'A group booking record for bulk seat reservations with negotiated pricing and cancellation terms.';
     displayName: 'Group Booking';
     icon: {
       type: 'blueprint';
@@ -139,13 +167,13 @@ export interface GroupBooking extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      fareClasses: $ObjectMetadata.Link<FareClass, true>;
+      groupBookings: $ObjectMetadata.Link<FareClass, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -154,15 +182,27 @@ export interface GroupBooking extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'BookingStatus'
+       *   display name: 'BookingReference'
        */
-      bookingStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      bookingReference: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ContractedFare'
+       *   display name: 'CancellationPenaltyPercent'
        */
-      contractedFare: $PropertyDef<'double', 'nullable', 'single'>;
+      cancellationPenaltyPercent: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ConfirmedAt'
+       */
+      confirmedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -196,15 +236,27 @@ export interface GroupBooking extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'GroupSize'
+       *   display name: 'NegotiatedFareAmount'
        */
-      groupSize: $PropertyDef<'integer', 'nullable', 'single'>;
+      negotiatedFareAmount: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TravelDate'
+       *   display name: 'NumberOfPassengers'
        */
-      travelDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      numberOfPassengers: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

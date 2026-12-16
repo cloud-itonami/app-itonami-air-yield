@@ -11,17 +11,29 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace adjustInventory {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    arrivalAirportCode: {
+      displayName: 'ArrivalAirportCode';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
     };
-    departureDate: {
-      displayName: 'DepartureDate';
+    departureAirportCode: {
+      displayName: 'DepartureAirportCode';
       multiplicity: false;
       nullable: false;
-      type: 'timestamp';
+      type: 'string';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -53,16 +65,28 @@ export namespace adjustInventory {
       nullable: false;
       type: 'string';
     };
-    overbookingLimit: {
-      displayName: 'OverbookingLimit';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'integer';
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     seatsAvailable: {
       displayName: 'SeatsAvailable';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
+      type: 'integer';
+    };
+    seatsBlocked: {
+      displayName: 'SeatsBlocked';
+      multiplicity: false;
+      nullable: true;
       type: 'integer';
     };
     seatsSold: {
@@ -86,12 +110,16 @@ export namespace adjustInventory {
   };
 
   /**
-   * Adjusts the available seat count for an inventory record, respecting the overbooking limit.
+   * Adjusts the available seat count for a flight and fare class, accounting for overbooking or operational blocks.
    */
   export interface Params {
+    readonly arrivalAirportCode: ActionParam.PrimitiveType<'string'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly departureDate: ActionParam.PrimitiveType<'timestamp'>;
+    readonly departureAirportCode: ActionParam.PrimitiveType<'string'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -103,9 +131,13 @@ export namespace adjustInventory {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly overbookingLimit?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly seatsAvailable: ActionParam.PrimitiveType<'integer'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly seatsAvailable?: ActionParam.PrimitiveType<'integer'> | null;
+
+    readonly seatsBlocked?: ActionParam.PrimitiveType<'integer'> | null;
 
     readonly seatsSold?: ActionParam.PrimitiveType<'integer'> | null;
 
@@ -117,7 +149,7 @@ export namespace adjustInventory {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Adjusts the available seat count for an inventory record, respecting the overbooking limit.
+     * Adjusts the available seat count for a flight and fare class, accounting for overbooking or operational blocks.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: adjustInventory.Params,
@@ -132,21 +164,25 @@ export namespace adjustInventory {
 }
 
 /**
- * Adjusts the available seat count for an inventory record, respecting the overbooking limit.
+ * Adjusts the available seat count for a flight and fare class, accounting for overbooking or operational blocks.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} arrivalAirportCode
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"timestamp">} departureDate
+ * @param {ActionParam.PrimitiveType<"string">} departureAirportCode
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} flightNumber
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"integer">} [overbookingLimit]
- * @param {ActionParam.PrimitiveType<"integer">} seatsAvailable
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"integer">} [seatsAvailable]
+ * @param {ActionParam.PrimitiveType<"integer">} [seatsBlocked]
  * @param {ActionParam.PrimitiveType<"integer">} [seatsSold]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
@@ -154,7 +190,7 @@ export namespace adjustInventory {
 export interface adjustInventory extends ActionDefinition<adjustInventory.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'adjustInventory';
-    description: 'Adjusts the available seat count for an inventory record, respecting the overbooking limit.';
+    description: 'Adjusts the available seat count for a flight and fare class, accounting for overbooking or operational blocks.';
     displayName: 'Adjust Inventory';
     modifiedEntities: {
       InventoryRecord: {

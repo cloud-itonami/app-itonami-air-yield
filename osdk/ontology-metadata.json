@@ -2,7 +2,7 @@
   "actionTypes": {
     "adjust-inventory": {
       "apiName": "adjust-inventory",
-      "description": "Adjusts the available seat count for an inventory record, respecting the overbooking limit.",
+      "description": "Adjusts the available seat count for a flight and fare class, accounting for overbooking or operational blocks.",
       "displayName": "Adjust Inventory",
       "operations": [
         {
@@ -11,6 +11,24 @@
         }
       ],
       "parameters": {
+        "arrivalAirportCode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ArrivalAirportCode",
+          "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -20,12 +38,12 @@
           "required": true,
           "typeClasses": []
         },
-        "departureDate": {
+        "departureAirportCode": {
           "dataType": {
-            "type": "timestamp"
+            "type": "string"
           },
           "description": "",
-          "displayName": "DepartureDate",
+          "displayName": "DepartureAirportCode",
           "required": true,
           "typeClasses": []
         },
@@ -118,12 +136,21 @@
             }
           }
         },
-        "overbookingLimit": {
+        "ontologyVerificationState": {
           "dataType": {
-            "type": "integer"
+            "type": "string"
           },
           "description": "",
-          "displayName": "OverbookingLimit",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -133,7 +160,16 @@
           },
           "description": "",
           "displayName": "SeatsAvailable",
-          "required": true,
+          "required": false,
+          "typeClasses": []
+        },
+        "seatsBlocked": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "SeatsBlocked",
+          "required": false,
           "typeClasses": []
         },
         "seatsSold": {
@@ -169,7 +205,7 @@
     },
     "confirm-group-booking": {
       "apiName": "confirm-group-booking",
-      "description": "Confirms a pending group booking, decrementing inventory for the associated fare class.",
+      "description": "Confirms a group booking and reserves the required seats from inventory.",
       "displayName": "Confirm Group Booking",
       "operations": [
         {
@@ -178,22 +214,40 @@
         }
       ],
       "parameters": {
-        "bookingStatus": {
+        "bookingReference": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "BookingStatus",
+          "displayName": "BookingReference",
           "required": true,
           "typeClasses": []
         },
-        "contractedFare": {
+        "cancellationPenaltyPercent": {
           "dataType": {
             "type": "double"
           },
           "description": "",
-          "displayName": "ContractedFare",
-          "required": true,
+          "displayName": "CancellationPenaltyPercent",
+          "required": false,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "confirmedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "ConfirmedAt",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -285,21 +339,39 @@
             }
           }
         },
-        "groupSize": {
+        "negotiatedFareAmount": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "NegotiatedFareAmount",
+          "required": true,
+          "typeClasses": []
+        },
+        "numberOfPassengers": {
           "dataType": {
             "type": "integer"
           },
           "description": "",
-          "displayName": "GroupSize",
+          "displayName": "NumberOfPassengers",
           "required": true,
           "typeClasses": []
         },
-        "travelDate": {
+        "ontologyVerificationState": {
           "dataType": {
-            "type": "timestamp"
+            "type": "string"
           },
           "description": "",
-          "displayName": "TravelDate",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -327,7 +399,7 @@
     },
     "file-fare": {
       "apiName": "file-fare",
-      "description": "Submits a fare filing to the upstream MCP router for distribution, transitioning filingStatus to pending.",
+      "description": "Submits a fare filing with routing rules and advance purchase requirements to the distribution system.",
       "displayName": "File Fare",
       "operations": [
         {
@@ -336,21 +408,30 @@
         }
       ],
       "parameters": {
+        "advancePurchaseDays": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "AdvancePurchaseDays",
+          "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
           "displayName": "CreatedAt",
-          "required": true,
-          "typeClasses": []
-        },
-        "destinationCode": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "DestinationCode",
           "required": true,
           "typeClasses": []
         },
@@ -399,13 +480,40 @@
             }
           }
         },
+        "fareClassCode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "FareClassCode",
+          "required": true,
+          "typeClasses": []
+        },
+        "filedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "FiledAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "filingNumber": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "FilingNumber",
+          "required": true,
+          "typeClasses": []
+        },
         "filingStatus": {
           "dataType": {
             "type": "string"
           },
           "description": "",
           "displayName": "FilingStatus",
-          "required": true,
+          "required": false,
           "typeClasses": []
         },
         "governanceStatus": {
@@ -443,30 +551,30 @@
             }
           }
         },
-        "isEffective": {
+        "maxStayDays": {
           "dataType": {
-            "type": "boolean"
+            "type": "integer"
           },
           "description": "",
-          "displayName": "IsEffective",
+          "displayName": "MaxStayDays",
           "required": false,
           "typeClasses": []
         },
-        "originCode": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "OriginCode",
-          "required": true,
+          "displayName": "OntologyVerificationState",
+          "required": false,
           "typeClasses": []
         },
-        "submittedAt": {
+        "repositoryAnchorId": {
           "dataType": {
-            "type": "timestamp"
+            "type": "string"
           },
           "description": "",
-          "displayName": "SubmittedAt",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -494,7 +602,7 @@
     },
     "generate-demand-forecast": {
       "apiName": "generate-demand-forecast",
-      "description": "Triggers generation of a new demand forecast for a route and horizon based on current inventory data.",
+      "description": "Triggers generation of a demand forecast for a flight and fare class combination using the current forecasting model.",
       "displayName": "Generate Demand Forecast",
       "operations": [
         {
@@ -503,13 +611,31 @@
         }
       ],
       "parameters": {
-        "confidenceLevel": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "confidenceIntervalHigh": {
           "dataType": {
             "type": "double"
           },
           "description": "",
-          "displayName": "ConfidenceLevel",
+          "displayName": "ConfidenceIntervalHigh",
           "required": false,
+          "typeClasses": []
+        },
+        "confidenceIntervalLow": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "ConfidenceIntervalLow",
+          "required": true,
           "typeClasses": []
         },
         "createdAt": {
@@ -566,12 +692,12 @@
             }
           }
         },
-        "forecastHorizon": {
+        "forecastHorizonDays": {
           "dataType": {
             "type": "integer"
           },
           "description": "",
-          "displayName": "ForecastHorizon",
+          "displayName": "ForecastHorizonDays",
           "required": true,
           "typeClasses": []
         },
@@ -619,22 +745,40 @@
             }
           }
         },
+        "modelVersion": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ModelVersion",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
         "predictedDemand": {
           "dataType": {
-            "type": "integer"
+            "type": "double"
           },
           "description": "",
           "displayName": "PredictedDemand",
           "required": true,
           "typeClasses": []
         },
-        "routeCode": {
+        "repositoryAnchorId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "RouteCode",
-          "required": true,
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -661,7 +805,7 @@
     },
     "publish-fare-class": {
       "apiName": "publish-fare-class",
-      "description": "Publishes a fare class to distribution channels, setting isPublished to true and recording the publication timestamp.",
+      "description": "Publishes a new fare class making it available for booking across distribution channels.",
       "displayName": "Publish Fare Class",
       "operations": [
         {
@@ -670,22 +814,31 @@
         }
       ],
       "parameters": {
-        "bookingCode": {
+        "baseFareAmount": {
           "dataType": {
-            "type": "string"
+            "type": "double"
           },
           "description": "",
-          "displayName": "BookingCode",
+          "displayName": "BaseFareAmount",
           "required": true,
           "typeClasses": []
         },
-        "cabin": {
+        "cabinCode": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "Cabin",
+          "displayName": "CabinCode",
           "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -742,12 +895,12 @@
             }
           }
         },
-        "fareAmount": {
+        "fareClassCode": {
           "dataType": {
-            "type": "double"
+            "type": "string"
           },
           "description": "",
-          "displayName": "FareAmount",
+          "displayName": "FareClassCode",
           "required": true,
           "typeClasses": []
         },
@@ -786,12 +939,12 @@
             }
           }
         },
-        "isPublished": {
+        "ontologyVerificationState": {
           "dataType": {
-            "type": "boolean"
+            "type": "string"
           },
           "description": "",
-          "displayName": "IsPublished",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
@@ -801,6 +954,24 @@
           },
           "description": "",
           "displayName": "PublishedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "refundable": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "Refundable",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -825,121 +996,316 @@
       },
       "rid": "ri.action.publish-fare-class",
       "status": "ACTIVE"
+    },
+    "publish-revenue-report": {
+      "apiName": "publish-revenue-report",
+      "description": "Finalizes and publishes a revenue report for the specified reporting period.",
+      "displayName": "Publish Revenue Report",
+      "operations": [
+        {
+          "objectTypeApiName": "RevenueReport",
+          "type": "createObject"
+        }
+      ],
+      "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "createdAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "CreatedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "egressPermitted": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
+          "required": true,
+          "typeClasses": []
+        },
+        "executionMode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ExecutionMode",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "VALIDATE_ONLY",
+                    "value": "VALIDATE_ONLY"
+                  },
+                  {
+                    "displayName": "VALIDATE_AND_EXECUTE",
+                    "value": "VALIDATE_AND_EXECUTE"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "governanceStatus": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "GovernanceStatus",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "admitted",
+                    "value": "admitted"
+                  },
+                  {
+                    "displayName": "passed",
+                    "value": "passed"
+                  },
+                  {
+                    "displayName": "recorded",
+                    "value": "recorded"
+                  },
+                  {
+                    "displayName": "blocked",
+                    "value": "blocked"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "loadFactorPercent": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "LoadFactorPercent",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "publishedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "PublishedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "reportingPeriodEnd": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "ReportingPeriodEnd",
+          "required": true,
+          "typeClasses": []
+        },
+        "reportingPeriodStart": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "ReportingPeriodStart",
+          "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "totalRevenueAmount": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "TotalRevenueAmount",
+          "required": true,
+          "typeClasses": []
+        },
+        "updatedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "UpdatedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "validationDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ValidationDigest",
+          "required": true,
+          "typeClasses": []
+        },
+        "yieldPerSeat": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "YieldPerSeat",
+          "required": false,
+          "typeClasses": []
+        }
+      },
+      "rid": "ri.action.publish-revenue-report",
+      "status": "ACTIVE"
     }
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-air-yield under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "DemandForecast": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -952,7 +1318,7 @@
           "cardinality": "ONE",
           "displayName": "inventoryRecord",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.InventoryRecord.inventory-record-feeds-forecast.DemandForecast",
+          "linkTypeRid": "ri.InventoryRecord.inventory-record-has-demand-forecast.DemandForecast",
           "objectTypeApiName": "InventoryRecord",
           "status": "ACTIVE"
         }
@@ -961,7 +1327,7 @@
         "aliases": [],
         "apiName": "DemandForecast",
         "datasources": [],
-        "description": "A demand forecasting record predicting future booking volumes for a route and time horizon.",
+        "description": "A demand forecast record predicting future booking volumes for a flight and fare class combination.",
         "displayName": "Demand Forecast",
         "icon": {
           "color": "#2D72D2",
@@ -971,12 +1337,36 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "confidenceLevel": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.DemandForecast.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "confidenceIntervalHigh": {
             "dataType": {
               "type": "double"
             },
-            "displayName": "ConfidenceLevel",
-            "rid": "ri.DemandForecast.confidenceLevel",
+            "displayName": "ConfidenceIntervalHigh",
+            "rid": "ri.DemandForecast.confidenceIntervalHigh",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "confidenceIntervalLow": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "ConfidenceIntervalLow",
+            "rid": "ri.DemandForecast.confidenceIntervalLow",
             "status": {
               "type": "active"
             },
@@ -1031,12 +1421,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "forecastHorizon": {
+          "forecastHorizonDays": {
             "dataType": {
               "type": "integer"
             },
-            "displayName": "ForecastHorizon",
-            "rid": "ri.DemandForecast.forecastHorizon",
+            "displayName": "ForecastHorizonDays",
+            "rid": "ri.DemandForecast.forecastHorizonDays",
             "status": {
               "type": "active"
             },
@@ -1067,9 +1457,33 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "modelVersion": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ModelVersion",
+            "rid": "ri.DemandForecast.modelVersion",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.DemandForecast.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "predictedDemand": {
             "dataType": {
-              "type": "integer"
+              "type": "double"
             },
             "displayName": "PredictedDemand",
             "rid": "ri.DemandForecast.predictedDemand",
@@ -1079,12 +1493,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "routeCode": {
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "RouteCode",
-            "rid": "ri.DemandForecast.routeCode",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.DemandForecast.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1125,7 +1539,7 @@
     "FareClass": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1142,20 +1556,38 @@
           "status": "ACTIVE"
         },
         {
-          "apiName": "filings",
+          "apiName": "fareFilings",
           "cardinality": "MANY",
-          "displayName": "filings",
-          "linkTypeRid": "ri.FareClass.fare-class-filed-as.FareFiling",
+          "displayName": "fareFilings",
+          "linkTypeRid": "ri.FareClass.fare-class-has-fare-filing.FareFiling",
           "objectTypeApiName": "FareFiling",
           "status": "ACTIVE"
         },
         {
-          "apiName": "groupBookings",
+          "apiName": "fareClass",
           "cardinality": "ONE",
-          "displayName": "groupBookings",
+          "displayName": "fareClass",
           "foreignKeyPropertyApiName": "entityId",
           "linkTypeRid": "ri.GroupBooking.group-booking-uses-fare-class.FareClass",
           "objectTypeApiName": "GroupBooking",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "repositoryAnchor",
+          "cardinality": "ONE",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.air-yield-revenue-management-to-repository-anchor.FareClass",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.air-yield-revenue-management-to-canonical-parent.FareClass",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -1163,7 +1595,7 @@
         "aliases": [],
         "apiName": "FareClass",
         "datasources": [],
-        "description": "A published fare class (e.g. Y, J, Q) with its booking code, cabin, and current availability.",
+        "description": "A published fare class representing a bookable seat inventory tier with associated pricing and booking rules.",
         "displayName": "Fare Class",
         "icon": {
           "color": "#2D72D2",
@@ -1173,24 +1605,36 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "bookingCode": {
+          "baseFareAmount": {
             "dataType": {
-              "type": "string"
+              "type": "double"
             },
-            "displayName": "BookingCode",
-            "rid": "ri.FareClass.bookingCode",
+            "displayName": "BaseFareAmount",
+            "rid": "ri.FareClass.baseFareAmount",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "cabin": {
+          "cabinCode": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "Cabin",
-            "rid": "ri.FareClass.cabin",
+            "displayName": "CabinCode",
+            "rid": "ri.FareClass.cabinCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.FareClass.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1245,12 +1689,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "fareAmount": {
+          "fareClassCode": {
             "dataType": {
-              "type": "double"
+              "type": "string"
             },
-            "displayName": "FareAmount",
-            "rid": "ri.FareClass.fareAmount",
+            "displayName": "FareClassCode",
+            "rid": "ri.FareClass.fareClassCode",
             "status": {
               "type": "active"
             },
@@ -1269,12 +1713,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isPublished": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "IsPublished",
-            "rid": "ri.FareClass.isPublished",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.FareClass.ontologyVerificationState",
             "status": {
               "type": "active"
             },
@@ -1287,6 +1731,30 @@
             },
             "displayName": "PublishedAt",
             "rid": "ri.FareClass.publishedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "refundable": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "Refundable",
+            "rid": "ri.FareClass.refundable",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.FareClass.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1327,7 +1795,7 @@
     "FareFiling": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1340,7 +1808,7 @@
           "cardinality": "ONE",
           "displayName": "fareClass",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.FareClass.fare-class-filed-as.FareFiling",
+          "linkTypeRid": "ri.FareClass.fare-class-has-fare-filing.FareFiling",
           "objectTypeApiName": "FareClass",
           "status": "ACTIVE"
         }
@@ -1349,7 +1817,7 @@
         "aliases": [],
         "apiName": "FareFiling",
         "datasources": [],
-        "description": "A fare filing record submitted to distribution systems (GDS) for a specific fare class and route.",
+        "description": "A fare filing record submitted to distribution systems containing fare rules, routing, and advance purchase requirements.",
         "displayName": "Fare Filing",
         "icon": {
           "color": "#2D72D2",
@@ -1359,24 +1827,36 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "createdAt": {
+          "advancePurchaseDays": {
             "dataType": {
-              "type": "timestamp"
+              "type": "integer"
             },
-            "displayName": "CreatedAt",
-            "rid": "ri.FareFiling.createdAt",
+            "displayName": "AdvancePurchaseDays",
+            "rid": "ri.FareFiling.advancePurchaseDays",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "destinationCode": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "DestinationCode",
-            "rid": "ri.FareFiling.destinationCode",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.FareFiling.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "createdAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "CreatedAt",
+            "rid": "ri.FareFiling.createdAt",
             "status": {
               "type": "active"
             },
@@ -1419,6 +1899,42 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "fareClassCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "FareClassCode",
+            "rid": "ri.FareFiling.fareClassCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "filedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "FiledAt",
+            "rid": "ri.FareFiling.filedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "filingNumber": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "FilingNumber",
+            "rid": "ri.FareFiling.filingNumber",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "filingStatus": {
             "dataType": {
               "type": "string"
@@ -1443,36 +1959,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isEffective": {
+          "maxStayDays": {
             "dataType": {
-              "type": "boolean"
+              "type": "integer"
             },
-            "displayName": "IsEffective",
-            "rid": "ri.FareFiling.isEffective",
+            "displayName": "MaxStayDays",
+            "rid": "ri.FareFiling.maxStayDays",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "originCode": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "OriginCode",
-            "rid": "ri.FareFiling.originCode",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.FareFiling.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "submittedAt": {
+          "repositoryAnchorId": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "SubmittedAt",
-            "rid": "ri.FareFiling.submittedAt",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.FareFiling.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1513,7 +2029,7 @@
     "GroupBooking": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1522,9 +2038,9 @@
       },
       "linkTypes": [
         {
-          "apiName": "fareClasses",
+          "apiName": "groupBookings",
           "cardinality": "MANY",
-          "displayName": "fareClasses",
+          "displayName": "groupBookings",
           "linkTypeRid": "ri.GroupBooking.group-booking-uses-fare-class.FareClass",
           "objectTypeApiName": "FareClass",
           "status": "ACTIVE"
@@ -1534,7 +2050,7 @@
         "aliases": [],
         "apiName": "GroupBooking",
         "datasources": [],
-        "description": "A group booking record for a block of seats negotiated at a contracted fare.",
+        "description": "A group booking record for bulk seat reservations with negotiated pricing and cancellation terms.",
         "displayName": "Group Booking",
         "icon": {
           "color": "#2D72D2",
@@ -1544,24 +2060,48 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "bookingStatus": {
+          "bookingReference": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "BookingStatus",
-            "rid": "ri.GroupBooking.bookingStatus",
+            "displayName": "BookingReference",
+            "rid": "ri.GroupBooking.bookingReference",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "contractedFare": {
+          "cancellationPenaltyPercent": {
             "dataType": {
               "type": "double"
             },
-            "displayName": "ContractedFare",
-            "rid": "ri.GroupBooking.contractedFare",
+            "displayName": "CancellationPenaltyPercent",
+            "rid": "ri.GroupBooking.cancellationPenaltyPercent",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.GroupBooking.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "confirmedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "ConfirmedAt",
+            "rid": "ri.GroupBooking.confirmedAt",
             "status": {
               "type": "active"
             },
@@ -1628,24 +2168,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "groupSize": {
+          "negotiatedFareAmount": {
             "dataType": {
-              "type": "integer"
+              "type": "double"
             },
-            "displayName": "GroupSize",
-            "rid": "ri.GroupBooking.groupSize",
+            "displayName": "NegotiatedFareAmount",
+            "rid": "ri.GroupBooking.negotiatedFareAmount",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "travelDate": {
+          "numberOfPassengers": {
             "dataType": {
-              "type": "timestamp"
+              "type": "integer"
             },
-            "displayName": "TravelDate",
-            "rid": "ri.GroupBooking.travelDate",
+            "displayName": "NumberOfPassengers",
+            "rid": "ri.GroupBooking.numberOfPassengers",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.GroupBooking.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.GroupBooking.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1686,7 +2250,7 @@
     "InventoryRecord": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1704,10 +2268,10 @@
           "status": "ACTIVE"
         },
         {
-          "apiName": "forecasts",
+          "apiName": "demandForecasts",
           "cardinality": "MANY",
-          "displayName": "forecasts",
-          "linkTypeRid": "ri.InventoryRecord.inventory-record-feeds-forecast.DemandForecast",
+          "displayName": "demandForecasts",
+          "linkTypeRid": "ri.InventoryRecord.inventory-record-has-demand-forecast.DemandForecast",
           "objectTypeApiName": "DemandForecast",
           "status": "ACTIVE"
         },
@@ -1725,7 +2289,7 @@
         "aliases": [],
         "apiName": "InventoryRecord",
         "datasources": [],
-        "description": "A seat inventory record for a specific flight and fare class combination, tracking available and sold seats.",
+        "description": "A seat inventory record tracking available, sold, and blocked seats for a specific flight and fare class.",
         "displayName": "Inventory Record",
         "icon": {
           "color": "#2D72D2",
@@ -1735,6 +2299,30 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "arrivalAirportCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ArrivalAirportCode",
+            "rid": "ri.InventoryRecord.arrivalAirportCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.InventoryRecord.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1747,12 +2335,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "departureDate": {
+          "departureAirportCode": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "DepartureDate",
-            "rid": "ri.InventoryRecord.departureDate",
+            "displayName": "DepartureAirportCode",
+            "rid": "ri.InventoryRecord.departureAirportCode",
             "status": {
               "type": "active"
             },
@@ -1819,12 +2407,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "overbookingLimit": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "integer"
+              "type": "string"
             },
-            "displayName": "OverbookingLimit",
-            "rid": "ri.InventoryRecord.overbookingLimit",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.InventoryRecord.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.InventoryRecord.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1837,6 +2437,18 @@
             },
             "displayName": "SeatsAvailable",
             "rid": "ri.InventoryRecord.seatsAvailable",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "seatsBlocked": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "SeatsBlocked",
+            "rid": "ri.InventoryRecord.seatsBlocked",
             "status": {
               "type": "active"
             },
@@ -1889,7 +2501,7 @@
     "RevenueReport": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1898,9 +2510,9 @@
       },
       "linkTypes": [
         {
-          "apiName": "coveredInventoryRecords",
+          "apiName": "inventoryRecords",
           "cardinality": "MANY",
-          "displayName": "coveredInventoryRecords",
+          "displayName": "inventoryRecords",
           "linkTypeRid": "ri.RevenueReport.revenue-report-covers-inventory.InventoryRecord",
           "objectTypeApiName": "InventoryRecord",
           "status": "ACTIVE"
@@ -1910,7 +2522,7 @@
         "aliases": [],
         "apiName": "RevenueReport",
         "datasources": [],
-        "description": "A periodic revenue report aggregating fare revenue, load factor, and ancillary income for a given period.",
+        "description": "A revenue report aggregating fare revenue, load factor, and ancillary income for a given reporting period.",
         "displayName": "Revenue Report",
         "icon": {
           "color": "#2D72D2",
@@ -1920,12 +2532,12 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "ancillaryRevenue": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "double"
+              "type": "string"
             },
-            "displayName": "AncillaryRevenue",
-            "rid": "ri.RevenueReport.ancillaryRevenue",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.RevenueReport.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1992,48 +2604,84 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "loadFactor": {
+          "loadFactorPercent": {
             "dataType": {
               "type": "double"
             },
-            "displayName": "LoadFactor",
-            "rid": "ri.RevenueReport.loadFactor",
+            "displayName": "LoadFactorPercent",
+            "rid": "ri.RevenueReport.loadFactorPercent",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "reportPeriodEnd": {
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.RevenueReport.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "publishedAt": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "ReportPeriodEnd",
-            "rid": "ri.RevenueReport.reportPeriodEnd",
+            "displayName": "PublishedAt",
+            "rid": "ri.RevenueReport.publishedAt",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "reportPeriodStart": {
+          "reportingPeriodEnd": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "ReportPeriodStart",
-            "rid": "ri.RevenueReport.reportPeriodStart",
+            "displayName": "ReportingPeriodEnd",
+            "rid": "ri.RevenueReport.reportingPeriodEnd",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "totalRevenue": {
+          "reportingPeriodStart": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "ReportingPeriodStart",
+            "rid": "ri.RevenueReport.reportingPeriodStart",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.RevenueReport.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "totalRevenueAmount": {
             "dataType": {
               "type": "double"
             },
-            "displayName": "TotalRevenue",
-            "rid": "ri.RevenueReport.totalRevenue",
+            "displayName": "TotalRevenueAmount",
+            "rid": "ri.RevenueReport.totalRevenueAmount",
             "status": {
               "type": "active"
             },
@@ -2063,6 +2711,18 @@
             },
             "typeClasses": [],
             "visibility": "NORMAL"
+          },
+          "yieldPerSeat": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "YieldPerSeat",
+            "rid": "ri.RevenueReport.yieldPerSeat",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
           }
         },
         "rid": "ri.RevenueReport",
@@ -2070,54 +2730,176 @@
         "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "airYieldRevenueManagementGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "airYieldRevenueManagementGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.air-yield-revenue-management-to-repository-anchor.FareClass",
+          "objectTypeApiName": "FareClass",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "airYieldRevenueManagementDomainItems",
+          "cardinality": "MANY",
+          "displayName": "airYieldRevenueManagementDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.air-yield-revenue-management-to-canonical-parent.FareClass",
+          "objectTypeApiName": "FareClass",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
+      },
+      "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiAirYield",
-    "description": "Ontology for airline revenue management covering fare class publication, inventory control, fare filing, overbooking, group bookings, dynamic pricing, revenue reporting, and demand forecasting.",
+    "description": "Ontology for airline seat revenue management covering fare class publication, inventory control, fare filing, group bookings, demand forecasting, and revenue reporting.",
     "displayName": "Air Yield Revenue Management",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-air-yield-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },

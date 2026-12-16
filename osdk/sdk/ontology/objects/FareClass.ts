@@ -4,6 +4,8 @@ import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { InventoryRecord } from './InventoryRecord.js';
 import type { FareFiling } from './FareFiling.js';
 import type { GroupBooking } from './GroupBooking.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,38 +21,49 @@ import type {
 
 export namespace FareClass {
   export type PropertyKeys =
-    | 'bookingCode'
-    | 'cabin'
+    | 'baseFareAmount'
+    | 'cabinCode'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
-    | 'fareAmount'
+    | 'fareClassCode'
     | 'governanceStatus'
-    | 'isPublished'
+    | 'ontologyVerificationState'
     | 'publishedAt'
+    | 'refundable'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly filings: FareFiling.ObjectSet;
-    readonly groupBookings: $SingleLinkAccessor<GroupBooking>;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly fareClass: $SingleLinkAccessor<GroupBooking>;
+    readonly fareFilings: FareFiling.ObjectSet;
     readonly inventoryRecords: InventoryRecord.ObjectSet;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'BookingCode'
+     *   display name: 'BaseFareAmount'
      */
-    readonly bookingCode: $PropType['string'] | undefined;
+    readonly baseFareAmount: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Cabin'
+     *   display name: 'CabinCode'
      */
-    readonly cabin: $PropType['string'] | undefined;
+    readonly cabinCode: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -78,9 +91,9 @@ export namespace FareClass {
     /**
      *   property status: active
      *
-     *   display name: 'FareAmount'
+     *   display name: 'FareClassCode'
      */
-    readonly fareAmount: $PropType['double'] | undefined;
+    readonly fareClassCode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -90,15 +103,27 @@ export namespace FareClass {
     /**
      *   property status: active
      *
-     *   display name: 'IsPublished'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isPublished: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'PublishedAt'
      */
     readonly publishedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'Refundable'
+     */
+    readonly refundable: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -141,7 +166,7 @@ export interface FareClass extends $ObjectTypeDefinition {
     strictProps: FareClass.StrictProps;
     requiredProps: 'entityId';
     apiName: 'FareClass';
-    description: 'A published fare class (e.g. Y, J, Q) with its booking code, cabin, and current availability.';
+    description: 'A published fare class representing a bookable seat inventory tier with associated pricing and booking rules.';
     displayName: 'Fare Class';
     icon: {
       type: 'blueprint';
@@ -150,15 +175,17 @@ export interface FareClass extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      filings: $ObjectMetadata.Link<FareFiling, true>;
-      groupBookings: $ObjectMetadata.Link<GroupBooking, false>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      fareClass: $ObjectMetadata.Link<GroupBooking, false>;
+      fareFilings: $ObjectMetadata.Link<FareFiling, true>;
       inventoryRecords: $ObjectMetadata.Link<InventoryRecord, true>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -167,15 +194,21 @@ export interface FareClass extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'BookingCode'
+       *   display name: 'BaseFareAmount'
        */
-      bookingCode: $PropertyDef<'string', 'nullable', 'single'>;
+      baseFareAmount: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Cabin'
+       *   display name: 'CabinCode'
        */
-      cabin: $PropertyDef<'string', 'nullable', 'single'>;
+      cabinCode: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -203,9 +236,9 @@ export interface FareClass extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'FareAmount'
+       *   display name: 'FareClassCode'
        */
-      fareAmount: $PropertyDef<'double', 'nullable', 'single'>;
+      fareClassCode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -215,15 +248,27 @@ export interface FareClass extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsPublished'
+       *   display name: 'OntologyVerificationState'
        */
-      isPublished: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'PublishedAt'
        */
       publishedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'Refundable'
+       */
+      refundable: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

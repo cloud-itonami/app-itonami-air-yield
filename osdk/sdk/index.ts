@@ -4,6 +4,7 @@ export {
   fileFare,
   generateDemandForecast,
   publishFareClass,
+  publishRevenueReport,
 } from './ontology/actions.js';
 export * as $Actions from './ontology/actions.js';
 export {} from './ontology/agents.js';
@@ -14,8 +15,10 @@ export {
   DemandForecast,
   FareClass,
   FareFiling,
+  RepositoryAnchor,
   GroupBooking,
   InventoryRecord,
+  SekaiShushuDomain,
   RevenueReport,
 } from './ontology/objects.js';
 export * as $Objects from './ontology/objects.js';
